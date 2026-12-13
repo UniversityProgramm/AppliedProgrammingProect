@@ -18,11 +18,22 @@ def predict_file(path: Path, model: SoundSVM) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('wav', type=Path)
-    parser.add_argument('--model', choices=('svm', 'spectral'), default='svm')
+    parser.add_argument('--model', choices=('svm', 'spectral', 'cnn', 'all'), default='svm')
     parser.add_argument('--artifacts', type=Path, default=Path('artifacts'))
     args = parser.parse_args()
-    model = load_model(args.artifacts / f'{args.model}.joblib', expected_kind=args.model)
-    print(json.dumps({'model': args.model, 'label': predict_file(args.wav, model)}))
+    names = ('svm', 'spectral', 'cnn') if args.model == 'all' else (args.model,)
+    models = {}
+    for name in names:
+        if name == 'cnn':
+            from machine_sound.cnn import load_model as load_cnn
+            model = load_cnn(args.artifacts / 'cnn.pt')
+        else:
+            model = load_model(args.artifacts / f'{name}.joblib', expected_kind=name)
+        models[name] = model
+    if len({model.manifest_sha256 for model in models.values()}) != 1:
+        raise ValueError('model manifest hashes differ')
+    results = {name: predict_file(args.wav, model) for name, model in models.items()}
+    print(json.dumps(results if args.model == 'all' else {'model': args.model, 'label': results[args.model]}))
 
 
 if __name__ == '__main__':

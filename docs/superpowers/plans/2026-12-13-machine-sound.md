@@ -68,9 +68,9 @@
 
 **Создать** `machine_sound/cnn.py`, `tests/test_cnn.py`. **Изменить** `machine_sound/predict.py`. Вход — log-Mel из 2. Для спектральной SVM при неполных окнах передавать длины из `windows_with_lengths` в `predict_windows`. Выход — `artifacts/cnn.pt` и второй `predict_windows` с тем же контрактом.
 
-- [ ] Проверь `assert net(torch.zeros(2, 1, 64, 128)).shape == (2, 3)`, уменьшение функции потерь при обучении на маленьком фиксированном батче и совпадение логитов в eval после перезагрузки. Команда — `uv run pytest -q tests/test_cnn.py`.
-- [ ] Реализуй `SoundCNN(nn.Module)` с тремя блоками Conv2d(3×3, padding=1), ReLU, MaxPool2d(2), размерности каналов 16/32/64, затем AdaptiveAvgPool2d(1), Flatten, Linear(64,3). Стандартизуй log-Mel статистиками train. В `train(manifest: Path, out: Path) -> None` задай seed 42, Adam 0.001, cross-entropy, batch 16, 20 эпох, CPU по умолчанию. Запиши loss каждой эпохи.
-- [ ] Сохрани state_dict, статистики и те же метаданные, что в 3. Для предсказаний включи eval и inference_mode. Повтори тесты и выполни `uv run python -m machine_sound.cnn`, затем команду из 3 с `--model all`. Ожидаются три независимых ответа. Не требуй превосходства CNN.
+- [x] Проверь `assert net(torch.zeros(2, 1, 64, 128)).shape == (2, 3)`, уменьшение функции потерь при обучении на маленьком фиксированном батче и совпадение логитов в eval после перезагрузки. Команда — `uv run pytest -q tests/test_cnn.py`.
+- [x] Реализуй `SoundCNN(nn.Module)` с тремя блоками Conv2d(3×3, padding=1), ReLU, MaxPool2d(2), размерности каналов 16/32/64, затем AdaptiveAvgPool2d(1), Flatten, Linear(64,3). Стандартизуй log-Mel статистиками train. В `train(manifest: Path, out: Path) -> None` задай seed 42, Adam 0.001, cross-entropy, batch 16, 20 эпох, CPU по умолчанию. Запиши loss каждой эпохи.
+- [x] Сохрани state_dict, статистики и те же метаданные, что в 3. Для предсказаний включи eval и inference_mode. Повтори тесты и выполни `uv run python -m machine_sound.cnn`, затем команду из 3 с `--model all`. Ожидаются три независимых ответа. Не требуй превосходства CNN.
 
 ### 5. Исследование
 

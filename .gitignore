@@ -1,0 +1,23 @@
+# Local worktrees, private inputs and generated artifacts
+.worktrees/
+tmp/
+data/
+artifacts/
+*.wav
+*.zip
+*.pdf
+*.pt
+*.joblib
+*.sqlite*
+*.db
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+node_modules/
+dist/
+.DS_Store
+reports/predictions*.csv

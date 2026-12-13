@@ -1,0 +1,35 @@
+clips 2021 accuracy 0.999 macro_f1 0.999
+[[669   0   0]
+ [  0 663   2]
+ [  0   0 687]]
+engine1_good/atmo_high 70 good 1.0
+engine1_good/atmo_low 72 good 1.0
+engine1_good/atmo_medium 70 good 1.0
+engine1_good/stresstest 41 good 1.0
+engine1_good/talking_1 70 good 1.0
+engine1_good/talking_2 72 good 1.0
+engine1_good/talking_3 70 good 1.0
+engine1_good/talking_4 70 good 1.0
+engine1_good/whitenoise_low 134 good 1.0
+engine2_broken/atmo_high 70 broken 1.0
+engine2_broken/atmo_low 68 broken 1.0
+engine2_broken/atmo_medium 74 broken 1.0
+engine2_broken/stresstest 41 broken 0.951
+engine2_broken/talking_1 72 broken 1.0
+engine2_broken/talking_2 71 broken 1.0
+engine2_broken/talking_3 70 broken 1.0
+engine2_broken/talking_4 70 broken 1.0
+engine2_broken/whitenoise_low 129 broken 1.0
+engine3_heavyload/atmo_high 70 heavyload 1.0
+engine3_heavyload/atmo_low 70 heavyload 1.0
+engine3_heavyload/atmo_medium 70 heavyload 1.0
+engine3_heavyload/stresstest 41 heavyload 1.0
+engine3_heavyload/talking_1 86 heavyload 1.0
+engine3_heavyload/talking_2 70 heavyload 1.0
+engine3_heavyload/talking_3 70 heavyload 1.0
+engine3_heavyload/talking_4 70 heavyload 1.0
+engine3_heavyload/whitenoise_low 140 heavyload 1.0
+recordings 27 accuracy 1.0 macro_f1 1.0
+[[9 0 0]
+ [0 9 0]
+ [0 0 9]]

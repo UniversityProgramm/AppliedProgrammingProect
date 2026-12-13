@@ -1,0 +1,6 @@
+label and URL Counter({(0, False): 9183, (1, False): 6065, (0, True): 15, (1, True): 9})
+retained {'train': 11769, 'validation': 1451, 'test': 1462}
+internal 1462 TN FP FN TP 903 7 40 512
+precision recall f1 AP FPR 0.9865 0.9275 0.9561 0.9957 0.0077
+external 2000 TN FP FN TP 874 126 183 817
+precision recall f1 AP FPR 0.8664 0.817 0.841 0.9464 0.126

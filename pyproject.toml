@@ -1,0 +1,26 @@
+[project]
+name = "machine-sound-ai"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.168.0",
+    "joblib>=1.6.0",
+    "librosa>=1.0.1",
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "python-multipart>=0.0.34",
+    "scikit-learn>=1.10.0",
+    "scipy>=1.18.1",
+    "soundfile>=0.14.0",
+    "torch>=2.15.0",
+    "uvicorn>=0.56.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

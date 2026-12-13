@@ -40,11 +40,11 @@
 
 **Обновить** `.gitignore` и `README.md`. **Создать** `pyproject.toml`, `uv.lock`, `machine_sound/{__init__,data}.py`, `tests/test_data.py`. Вход — ZIP, выход — `data/manifest.csv`.
 
-- [ ] Инициализируй окружение через `uv init --bare --python 3.12`, добавь указанные Python-пакеты через `uv add`, тестовые зависимости через `uv add --dev pytest httpx`. Исключи данные, веса, окружения, секреты, кэши, БД и каталоги сборки из Git.
-- [ ] Проверь `source_id("test_cut/engine1_good/talking_1_10.wav") == "engine1_good/talking_1"`. Тесты должны отвергать повтор источника или SHA-256 между частями, неизвестный класс и отсутствие исходного WAV. Команда — `uv run pytest -q tests/test_data.py`.
-- [ ] Скачай [архив IDMT v1](https://zenodo.org/records/7551261) в `data/raw/IDMT-ISA-ELECTRIC-ENGINE.zip`. Сверь MD5 `88e30729a12090b5df38198795518ea5` до распаковки. Добавь в README ссылку, авторов и лицензию из вложенного описания. Предусмотри около 4 ГБ для ZIP и распаковки.
-- [ ] Реализуй `source_id(path: str) -> str` и `build_manifest(archive: Path, dest: Path) -> Path`. Сверь родительские записи по каталогу архива. Извлеки только нарезки в `data/audio/`. CSV содержит `path,split,source_id,label,condition,clip_index,sample_rate,frames,sha256`. Сортировка по относительному пути. При повторном запуске не дублируй строки.
-- [ ] Запусти `uv run python -m machine_sound.data` и тесты. Ожидается 357 train и 2021 test, 3 и 27 источников, 0 пересечений. По классам train — 105/124/128, test — 669/665/687. Проверь заголовки всех WAV. При несовпадении выведи расхождения и не обучай на непроверенном разбиении.
+- [x] Инициализируй окружение через `uv init --bare --python 3.12`, добавь указанные Python-пакеты через `uv add`, тестовые зависимости через `uv add --dev pytest httpx`. Исключи данные, веса, окружения, секреты, кэши, БД и каталоги сборки из Git.
+- [x] Проверь `source_id("test_cut/engine1_good/talking_1_10.wav") == "engine1_good/talking_1"`. Тесты должны отвергать повтор источника или SHA-256 между частями, неизвестный класс и отсутствие исходного WAV. Команда — `uv run pytest -q tests/test_data.py`.
+- [x] Скачай [архив IDMT v1](https://zenodo.org/records/7551261) в `data/raw/IDMT-ISA-ELECTRIC-ENGINE.zip`. Сверь MD5 `88e30729a12090b5df38198795518ea5` до распаковки. Добавь в README ссылку, авторов и лицензию из вложенного описания. Предусмотри около 4 ГБ для ZIP и распаковки.
+- [x] Реализуй `source_id(path: str) -> str` и `build_manifest(archive: Path, dest: Path) -> Path`. Сверь родительские записи по каталогу архива. Извлеки только нарезки в `data/audio/`. CSV содержит `path,split,source_id,label,condition,clip_index,sample_rate,frames,sha256`. Сортировка по относительному пути. При повторном запуске не дублируй строки.
+- [x] Запусти `uv run python -m machine_sound.data` и тесты. Ожидается 357 train и 2021 test, 3 и 27 источников, 0 пересечений. По классам train — 105/124/128, test — 669/665/687. Проверь заголовки всех WAV. При несовпадении выведи расхождения и не обучай на непроверенном разбиении.
 
 ### 2. Общая обработка аудио
 

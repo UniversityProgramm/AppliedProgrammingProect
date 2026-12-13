@@ -12,6 +12,7 @@ import numpy as np
 import soundfile as sf
 from scipy.fft import dct, rfft
 from scipy.signal import resample_poly
+from scipy.ndimage import median_filter
 
 SAMPLE_RATE = 44100
 WINDOW_SAMPLES = 3 * SAMPLE_RATE
@@ -55,12 +56,13 @@ def decode(wav: bytes) -> np.ndarray:
     return samples.astype(np.float32, copy=False)
 
 
-def windows(x: np.ndarray) -> np.ndarray:
-    """Split into normalized three-second windows, padding the last at the right."""
+def windows_with_lengths(x: np.ndarray) -> tuple[np.ndarray, list[int]]:
+    """Return normalized windows and their original lengths, excluding silence."""
     samples = np.asarray(x, dtype=np.float32)
     if samples.ndim != 1 or not np.isfinite(samples).all():
         raise ValueError('expected finite mono samples')
     result = []
+    lengths = []
     for offset in range(0, len(samples), WINDOW_SAMPLES):
         segment = samples[offset:offset + WINDOW_SAMPLES]
         peak = np.max(np.abs(segment))
@@ -69,9 +71,15 @@ def windows(x: np.ndarray) -> np.ndarray:
         padded = np.zeros(WINDOW_SAMPLES, dtype=np.float32)
         padded[:len(segment)] = segment / peak
         result.append(padded)
+        lengths.append(len(segment))
     if not result:
         raise ValueError('no non-silent windows')
-    return np.stack(result)
+    return np.stack(result), lengths
+
+
+def windows(x: np.ndarray) -> np.ndarray:
+    """Split into normalized three-second windows, padding the last at the right."""
+    return windows_with_lengths(x)[0]
 
 
 def _window(x: np.ndarray) -> np.ndarray:
@@ -96,6 +104,22 @@ def logmel(x: np.ndarray) -> np.ndarray:
 def mfcc_vector(x: np.ndarray) -> np.ndarray:
     mfcc = dct(logmel(x).T, type=2, norm='ortho', axis=1)[:, :20]
     return np.concatenate((mfcc.mean(axis=0), mfcc.std(axis=0)))
+
+
+def spectral_peaks(x: np.ndarray, valid_samples: int = WINDOW_SAMPLES) -> np.ndarray:
+    """Narrow spectral peaks matching the pilot, excluding empty padded blocks."""
+    samples = _window(x)
+    frames = samples[:16 * 8192].reshape(16, 8192)
+    if not 1 <= valid_samples <= WINDOW_SAMPLES:
+        raise ValueError('invalid original window length')
+    if valid_samples < WINDOW_SAMPLES:
+        frames = frames[np.any(frames != 0, axis=1)]
+    if len(frames) == 0:
+        return np.zeros(4097, dtype=np.float64)
+    power = np.abs(rfft(frames * np.hanning(8192), axis=1)) ** 2
+    spec = np.log(np.maximum(np.median(power, axis=0), 1e-12))
+    peaks = np.maximum(0, spec - median_filter(spec, size=31))
+    return peaks / max(1e-12, np.linalg.norm(peaks))
 
 
 def save_examples(manifest: Path, out: Path) -> None:

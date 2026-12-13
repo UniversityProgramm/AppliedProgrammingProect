@@ -1,0 +1,8 @@
+{
+  "svm": "good",
+  "spectral": "good",
+  "cnn": "broken",
+  "agreement": false,
+  "duration_s": 3.0,
+  "warnings": ["disagreement"]
+}

@@ -86,9 +86,9 @@
 
 **Создать** `machine_sound/service.py`, `tests/test_service.py`, `contracts/audio.json` с примером ответа для Go и UI.
 
-- [ ] Через TestClient проверь `test_disagreement` с разными ответами моделей, 422 для битого WAV, 413 при размере свыше 16 МиБ и 503 без весов. Запуск — `uv run pytest -q tests/test_service.py`.
-- [ ] Реализуй `create_app() -> FastAPI`. Веса загружай один раз, сверяй классы, конфигурацию и хэш манифеста. `GET /ready` успешен при наличии трёх артефактов. `POST /predict` принимает multipart-поле `file`. Ограничь размер до декодирования. Используй те же функции, что в CLI.
-- [ ] Пример ответа — `{"svm":"good","spectral":"good","cnn":"broken","agreement":false,"duration_s":3.0,"warnings":["disagreement"]}`. `agreement` означает совпадение всех трёх меток. Ошибки имеют поле `error` с кодом. Не выводи проценты из отступа SVM. Запусти тесты и `uv run uvicorn machine_sound.service:create_app --factory`. Сверь метки CLI и HTTP на одном WAV.
+- [x] Через TestClient проверь `test_disagreement` с разными ответами моделей, 422 для битого WAV, 413 при размере свыше 16 МиБ и 503 без весов. Запуск — `uv run pytest -q tests/test_service.py`.
+- [x] Реализуй `create_app() -> FastAPI`. Веса загружай один раз, сверяй классы, конфигурацию и хэш манифеста. `GET /ready` успешен при наличии трёх артефактов. `POST /predict` принимает multipart-поле `file`. Ограничь размер до декодирования. Используй те же функции, что в CLI.
+- [x] Пример ответа — `{"svm":"good","spectral":"good","cnn":"broken","agreement":false,"duration_s":3.0,"warnings":["disagreement"]}`. `agreement` означает совпадение всех трёх меток. Ошибки имеют поле `error` с кодом. Не выводи проценты из отступа SVM. Запусти тесты и `uv run uvicorn machine_sound.service:create_app --factory`. Сверь метки CLI и HTTP на одном WAV.
 
 ### 7. Публичный API и объяснение
 

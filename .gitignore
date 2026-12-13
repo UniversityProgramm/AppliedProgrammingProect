@@ -29,3 +29,7 @@ build/
 *.egg-info/
 
 reports/examples/
+reports/metrics.csv
+reports/confusion.png
+reports/noise.png
+reports/length.png

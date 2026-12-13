@@ -27,3 +27,5 @@ reports/predictions*.csv
 htmlcov/
 build/
 *.egg-info/
+
+reports/examples/

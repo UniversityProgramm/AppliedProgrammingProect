@@ -1,0 +1,62 @@
+services:
+  ml:
+    build:
+      context: .
+      dockerfile: Dockerfile.ml
+    environment:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      NUMEXPR_NUM_THREADS: "1"
+    volumes:
+      - type: bind
+        source: ${ARTIFACTS_DIR:-./artifacts}
+        target: /app/artifacts
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${MANIFEST_PATH:-./data/manifest.csv}
+        target: /app/data/manifest.csv
+        read_only: true
+        bind:
+          create_host_path: false
+    networks: [backend]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=2).read()"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 30s
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    environment:
+      PYTHON_URL: http://ml:8000
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-machinesound-qwen:v1}
+      DATABASE_PATH: /var/lib/machinesound/results.sqlite
+      GIN_MODE: release
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    volumes:
+      - sqlite_data:/var/lib/machinesound
+    depends_on:
+      ml:
+        condition: service_healthy
+    networks: [backend, frontend]
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    depends_on: [api]
+    networks: [frontend]
+networks:
+  frontend:
+  backend:
+    internal: true
+volumes:
+  sqlite_data:

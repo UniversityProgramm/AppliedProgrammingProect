@@ -56,6 +56,10 @@ func metricText(p Prediction, fact string) string {
 	return render(allowed(p)) + " " + metricFacts[fact] + " Метрика рассчитана по 27 исходным записям тестовой выборки корпуса, уже использованной в пилоте; для полноты broken — 9 записей класса. Это не уверенность для текущей записи; качество на новых двигателях неизвестно."
 }
 
+func responseSchema(field string, values []string) map[string]any {
+	return map[string]any{"type": "object", "properties": map[string]any{field: map[string]any{"type": "string", "enum": values}}, "required": []string{field}, "additionalProperties": false}
+}
+
 func (a *API) Explain(ctx context.Context, p Prediction) (string, string) {
 	ids := eligibleFacts(p)
 	fallback := ids[0]
@@ -76,7 +80,7 @@ func (a *API) Explain(ctx context.Context, p Prediction) (string, string) {
 		return m
 	}()})
 	prompt := "Выбери наиболее уместную метрику для пояснения ответов моделей. При расхождении и наличии broken можно выбрать полноту broken. Верни только JSON с единственным полем fact — идентификатором из facts. Данные: " + string(data)
-	request, _ := json.Marshal(map[string]any{"model": a.model, "prompt": prompt, "format": "json", "stream": false})
+	request, _ := json.Marshal(map[string]any{"model": a.model, "prompt": prompt, "format": responseSchema("fact", ids), "stream": false, "think": false, "options": map[string]any{"temperature": 0}})
 	req, err := http.NewRequestWithContext(ctx, "POST", strings.TrimRight(a.ollamaURL, "/")+"/api/generate", bytes.NewReader(request))
 	if err != nil {
 		return metricText(p, fallback), "fallback"

@@ -68,7 +68,7 @@ func (a *API) compare(c *gin.Context) {
 	}{input.Previous, input.Current, changed, input.Previous.agrees(), input.Current.agrees()}
 	payload, _ := json.Marshal(facts)
 	prompt := "Выбери акцент сравнения: JSON с единственным полем focus, значение changes или agreement. Только JSON. Данные: " + string(payload)
-	body, _ := json.Marshal(map[string]any{"model": a.model, "prompt": prompt, "format": "json", "stream": false})
+	body, _ := json.Marshal(map[string]any{"model": a.model, "prompt": prompt, "format": responseSchema("focus", []string{"changes", "agreement"}), "stream": false, "think": false, "options": map[string]any{"temperature": 0}})
 	source := "fallback"
 	focus := "changes"
 	req, err := http.NewRequestWithContext(c.Request.Context(), "POST", strings.TrimRight(a.ollamaURL, "/")+"/api/generate", bytes.NewReader(body))

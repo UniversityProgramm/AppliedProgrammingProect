@@ -22,3 +22,15 @@ export async function analyze(file: File): Promise<Analysis> {
   if (!isAnalysis(value)) throw new AnalysisError(502)
   return value
 }
+
+export interface Comparison { comparison: string; comparison_source: 'ollama' | 'fallback' }
+export async function compare(previous: Analysis, current: Analysis): Promise<Comparison> {
+  const labelsOnly = ({ svm, spectral, cnn }: Analysis) => ({ svm, spectral, cnn })
+  const response = await fetch('/api/compare', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ previous: labelsOnly(previous), current: labelsOnly(current) }) })
+  if (!response.ok) throw new Error('Comparison failed')
+  const value: unknown = await response.json()
+  if (!value || typeof value !== 'object') throw new Error('Invalid comparison')
+  const r = value as Record<string, unknown>
+  if (typeof r.comparison !== 'string' || (r.comparison_source !== 'ollama' && r.comparison_source !== 'fallback')) throw new Error('Invalid comparison')
+  return r as unknown as Comparison
+}

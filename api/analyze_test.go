@@ -51,7 +51,7 @@ func upload(field string, contents []byte) *http.Request {
 }
 
 func goodLLM(w http.ResponseWriter, r *http.Request) {
-	io.WriteString(w, `{"response":"{\"result\":\"disagreement\",\"limitation\":\"corpus\",\"action\":\"repeat_quiet\"}"}`)
+	io.WriteString(w, `{"response":"{\"fact\":\"cnn_broken_recall\"}"}`)
 }
 
 func TestAnalyzeAndStoredSummary(t *testing.T) {
@@ -148,7 +148,7 @@ func TestOllamaReceivesOnlyLabelsAndDatabaseSchema(t *testing.T) {
 	if w.Code != 200 {
 		t.Fatalf("status %d", w.Code)
 	}
-	if len(seen) != 4 || seen["svm"] != "good" || seen["spectral"] != "good" || seen["cnn"] != "broken" {
+	if len(seen) != 5 || seen["svm"] != "good" || seen["spectral"] != "good" || seen["cnn"] != "broken" {
 		t.Fatalf("unexpected payload %#v", seen)
 	}
 	warnings, ok := seen["warnings"].([]any)

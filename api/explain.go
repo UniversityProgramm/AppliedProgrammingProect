@@ -34,45 +34,84 @@ func render(s selection) string {
 	return results[s.Result] + " Результат описывает сходство с обучающим корпусом и не определяет причину неисправности. " + actions[s.Action]
 }
 
+// Facts use recording-level metrics from reports/audio.md, not per-file confidence.
+var metricFacts = map[string]string{
+	"svm_accuracy":           "Доля верных ответов SVM: 0,4444.",
+	"spectral_accuracy":      "Доля верных ответов спектрального метода: 1,0000.",
+	"cnn_accuracy":           "Доля верных ответов CNN: 0,5926.",
+	"svm_broken_recall":      "Полнота SVM для класса broken: 0,1111.",
+	"spectral_broken_recall": "Полнота спектрального метода для класса broken: 1,0000.",
+	"cnn_broken_recall":      "Полнота CNN для класса broken: 0,2222.",
+}
+
+func eligibleFacts(p Prediction) []string {
+	ids := []string{"svm_accuracy", "spectral_accuracy", "cnn_accuracy"}
+	if p.SVM == "broken" || p.Spectral == "broken" || p.CNN == "broken" {
+		ids = append(ids, "svm_broken_recall", "spectral_broken_recall", "cnn_broken_recall")
+	}
+	return ids
+}
+
+func metricText(p Prediction, fact string) string {
+	return render(allowed(p)) + " " + metricFacts[fact] + " Метрика рассчитана по 27 исходным записям тестовой выборки корпуса, уже использованной в пилоте; для полноты broken — 9 записей класса. Это не уверенность для текущей записи; качество на новых двигателях неизвестно."
+}
+
 func (a *API) Explain(ctx context.Context, p Prediction) (string, string) {
-	fallback := allowed(p)
-	// Only model labels and warnings are sent; no audio, filename, paths or user details.
+	ids := eligibleFacts(p)
+	fallback := ids[0]
+	if len(ids) > 3 {
+		fallback = ids[3]
+	}
 	data, _ := json.Marshal(struct {
-		SVM      string   `json:"svm"`
-		Spectral string   `json:"spectral"`
-		CNN      string   `json:"cnn"`
-		Warnings []string `json:"warnings"`
-	}{p.SVM, p.Spectral, p.CNN, p.Warnings})
-	prompt := "Выбери JSON-коды result, limitation, action. Допустимые result: agreement_good, agreement_broken, agreement_heavyload, disagreement; limitation: corpus; action: inspect, repeat_quiet. Если все три метки совпадают, result=agreement_ и общая метка, action=inspect. Если различаются, result=disagreement, action=repeat_quiet. limitation всегда corpus. Только JSON. Данные: " + string(data)
+		SVM      string            `json:"svm"`
+		Spectral string            `json:"spectral"`
+		CNN      string            `json:"cnn"`
+		Warnings []string          `json:"warnings"`
+		Facts    map[string]string `json:"facts"`
+	}{p.SVM, p.Spectral, p.CNN, p.Warnings, func() map[string]string {
+		m := map[string]string{}
+		for _, id := range ids {
+			m[id] = metricFacts[id]
+		}
+		return m
+	}()})
+	prompt := "Выбери наиболее уместную метрику для пояснения ответов моделей. При расхождении и наличии broken можно выбрать полноту broken. Верни только JSON с единственным полем fact — идентификатором из facts. Данные: " + string(data)
 	request, _ := json.Marshal(map[string]any{"model": a.model, "prompt": prompt, "format": "json", "stream": false})
 	req, err := http.NewRequestWithContext(ctx, "POST", strings.TrimRight(a.ollamaURL, "/")+"/api/generate", bytes.NewReader(request))
 	if err != nil {
-		return render(fallback), "fallback"
+		return metricText(p, fallback), "fallback"
 	}
 	req.Header.Set("Content-Type", "application/json")
 	res, err := a.ollamaClient.Do(req)
 	if err != nil {
-		return render(fallback), "fallback"
+		return metricText(p, fallback), "fallback"
 	}
 	defer res.Body.Close()
 	if res.StatusCode != 200 {
-		return render(fallback), "fallback"
+		return metricText(p, fallback), "fallback"
 	}
 	var outer struct {
 		Response string `json:"response"`
 	}
 	if err = json.NewDecoder(io.LimitReader(res.Body, 65537)).Decode(&outer); err != nil {
-		return render(fallback), "fallback"
+		return metricText(p, fallback), "fallback"
 	}
-	var choice selection
+	var choice struct {
+		Fact string `json:"fact"`
+	}
 	dec := json.NewDecoder(strings.NewReader(outer.Response))
 	dec.DisallowUnknownFields()
-	if err = dec.Decode(&choice); err != nil || choice != fallback {
-		return render(fallback), "fallback"
+	if err = dec.Decode(&choice); err != nil {
+		return metricText(p, fallback), "fallback"
 	}
 	var trailing any
 	if dec.Decode(&trailing) != io.EOF {
-		return render(fallback), "fallback"
+		return metricText(p, fallback), "fallback"
 	}
-	return render(choice), "ollama"
+	for _, id := range ids {
+		if choice.Fact == id {
+			return metricText(p, id), "ollama"
+		}
+	}
+	return metricText(p, fallback), "fallback"
 }

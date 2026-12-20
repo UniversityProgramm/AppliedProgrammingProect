@@ -21,6 +21,10 @@ async function chooseAndRun() {
 }
 
 describe('MachineSound', () => {
+  it('показывает название экрана', () => {
+    render(<App />)
+    expect(screen.getByRole('heading', { level: 1, name: 'Анализ звука двигателя' })).toBeInTheDocument()
+  })
   it('показывает выбранный WAV, ожидание, три ответа и расхождение', async () => {
     let resolve!: (value: Response) => void
     vi.mocked(fetch).mockReturnValueOnce(new Promise(r => { resolve = r }))

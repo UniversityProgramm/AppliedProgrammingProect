@@ -9,4 +9,4 @@ smoke:
 	bash scripts/smoke.sh
 
 down:
-	docker compose down
+	uv run --no-sync python scripts/stop_services.py
